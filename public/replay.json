@@ -1,0 +1,336 @@
+[
+  {
+    "attempts": 0,
+    "sales": 0,
+    "soldTo": null,
+    "hold": null,
+    "waiting": 0,
+    "version": 0,
+    "scenario": "idle",
+    "cursor": 0,
+    "events": [],
+    "inbox": null,
+    "peak": 0,
+    "throughput": 0,
+    "recoveryMs": null,
+    "elapsedMs": 0,
+    "base": 0,
+    "status": "idle",
+    "now": 0,
+    "available": 1,
+    "pending": false,
+    "nextShopper": null,
+    "id": "recording",
+    "label": "Ready",
+    "release": "1.0.0"
+  },
+  {
+    "attempts": 0,
+    "sales": 0,
+    "soldTo": null,
+    "hold": null,
+    "waiting": 0,
+    "version": 0,
+    "scenario": "race",
+    "cursor": 0,
+    "events": [],
+    "inbox": null,
+    "peak": 0,
+    "throughput": 0,
+    "recoveryMs": null,
+    "elapsedMs": 0,
+    "base": 0,
+    "status": "racing",
+    "available": 1,
+    "now": 0,
+    "id": "recording",
+    "label": "Race begins",
+    "release": "1.0.0"
+  },
+  {
+    "attempts": 500,
+    "sales": 0,
+    "soldTo": null,
+    "hold": {
+      "id": "sample-1",
+      "shopper": 1,
+      "expiresAt": 30000
+    },
+    "waiting": 499,
+    "version": 1,
+    "scenario": "race",
+    "cursor": 2,
+    "events": [
+      {
+        "seq": 1,
+        "at": 0,
+        "kind": "held",
+        "message": "Shopper 1 reserved the last unit.",
+        "detail": "499 shoppers joined the waitlist. Hold expires at 30.000s.",
+        "realTime": 1798789773592
+      },
+      {
+        "seq": 2,
+        "at": 0,
+        "kind": "race",
+        "message": "500 attempts completed in 640 ms.",
+        "detail": "32 requests in flight at peak. Inventory writes were serialized.",
+        "realTime": 1798789773592
+      }
+    ],
+    "inbox": null,
+    "peak": 32,
+    "throughput": 781,
+    "recoveryMs": null,
+    "elapsedMs": 640,
+    "base": 0,
+    "status": "held",
+    "now": 302,
+    "available": 0,
+    "pending": false,
+    "nextShopper": 2,
+    "id": "recording",
+    "label": "One hold, 499 waiting",
+    "release": "1.0.0"
+  },
+  {
+    "attempts": 500,
+    "sales": 0,
+    "soldTo": null,
+    "hold": {
+      "id": "sample-2",
+      "shopper": 2,
+      "expiresAt": 60000
+    },
+    "waiting": 498,
+    "version": 2,
+    "scenario": "race",
+    "cursor": 3,
+    "events": [
+      {
+        "seq": 1,
+        "at": 0,
+        "kind": "held",
+        "message": "Shopper 1 reserved the last unit.",
+        "detail": "499 shoppers joined the waitlist. Hold expires at 30.000s.",
+        "realTime": 1798789773592
+      },
+      {
+        "seq": 2,
+        "at": 0,
+        "kind": "race",
+        "message": "500 attempts completed in 640 ms.",
+        "detail": "32 requests in flight at peak. Inventory writes were serialized.",
+        "realTime": 1798789773592
+      },
+      {
+        "seq": 3,
+        "at": 30000,
+        "kind": "promoted",
+        "message": "Shopper 2 moved off the waitlist.",
+        "detail": "Previous hold expired. A fresh 30-second hold starts now.",
+        "realTime": 1798789773909
+      }
+    ],
+    "inbox": null,
+    "peak": 32,
+    "throughput": 781,
+    "recoveryMs": null,
+    "elapsedMs": 640,
+    "base": 30315,
+    "status": "held",
+    "now": 30317,
+    "available": 0,
+    "pending": false,
+    "nextShopper": 3,
+    "id": "recording",
+    "label": "Hold expires",
+    "release": "1.0.0"
+  },
+  {
+    "attempts": 500,
+    "sales": 1,
+    "soldTo": 2,
+    "hold": null,
+    "waiting": 0,
+    "version": 3,
+    "scenario": "race",
+    "cursor": 5,
+    "events": [
+      {
+        "seq": 1,
+        "at": 0,
+        "kind": "held",
+        "message": "Shopper 1 reserved the last unit.",
+        "detail": "499 shoppers joined the waitlist. Hold expires at 30.000s.",
+        "realTime": 1798789773592
+      },
+      {
+        "seq": 2,
+        "at": 0,
+        "kind": "race",
+        "message": "500 attempts completed in 640 ms.",
+        "detail": "32 requests in flight at peak. Inventory writes were serialized.",
+        "realTime": 1798789773592
+      },
+      {
+        "seq": 3,
+        "at": 30000,
+        "kind": "promoted",
+        "message": "Shopper 2 moved off the waitlist.",
+        "detail": "Previous hold expired. A fresh 30-second hold starts now.",
+        "realTime": 1798789773909
+      },
+      {
+        "seq": 4,
+        "at": 30330,
+        "kind": "sold",
+        "message": "Shopper 2 bought the last unit.",
+        "detail": "Received 30.330s · Stored 2027-01-01T07:49:33.923Z · Processed 2027-01-01T07:49:33.926Z",
+        "realTime": 1798789773926
+      },
+      {
+        "seq": 5,
+        "at": 30330,
+        "kind": "delivered",
+        "message": "One receipt delivered to the simulated inbox.",
+        "detail": "Delivery ID receipt-sample",
+        "realTime": 1798789773926
+      }
+    ],
+    "inbox": {
+      "id": "receipt-sample",
+      "attempts": 1,
+      "status": "delivered"
+    },
+    "peak": 32,
+    "throughput": 781,
+    "recoveryMs": null,
+    "elapsedMs": 640,
+    "base": 30330,
+    "status": "sold",
+    "now": 30330,
+    "available": 0,
+    "pending": false,
+    "nextShopper": null,
+    "id": "recording",
+    "label": "Shopper 2 checks out",
+    "release": "1.0.0"
+  },
+  {
+    "attempts": 4,
+    "sales": 0,
+    "soldTo": null,
+    "hold": {
+      "id": "sample-1",
+      "shopper": 1,
+      "expiresAt": 30000
+    },
+    "waiting": 3,
+    "version": 4,
+    "scenario": "outage",
+    "cursor": 7,
+    "events": [
+      {
+        "seq": 6,
+        "at": 0,
+        "kind": "held",
+        "message": "Shopper 1 reserved the last unit.",
+        "detail": "3 shoppers joined the waitlist. Hold expires at 30.000s.",
+        "realTime": 1798789773945
+      },
+      {
+        "seq": 7,
+        "at": 29850,
+        "kind": "queued",
+        "message": "Inventory offline. Confirmation saved.",
+        "detail": "Received at 29.850s, before the 30.000s deadline. Waiting for processing.",
+        "realTime": 1798789773945
+      }
+    ],
+    "inbox": null,
+    "peak": 0,
+    "throughput": 0,
+    "recoveryMs": null,
+    "elapsedMs": 5,
+    "base": 29850,
+    "status": "recovering",
+    "now": 29853,
+    "available": 0,
+    "pending": true,
+    "nextShopper": 2,
+    "id": "recording",
+    "label": "Inventory paused",
+    "release": "1.0.0"
+  },
+  {
+    "attempts": 4,
+    "sales": 1,
+    "soldTo": 1,
+    "hold": null,
+    "waiting": 0,
+    "version": 5,
+    "scenario": "outage",
+    "cursor": 10,
+    "events": [
+      {
+        "seq": 6,
+        "at": 0,
+        "kind": "held",
+        "message": "Shopper 1 reserved the last unit.",
+        "detail": "3 shoppers joined the waitlist. Hold expires at 30.000s.",
+        "realTime": 1798789773945
+      },
+      {
+        "seq": 7,
+        "at": 29850,
+        "kind": "queued",
+        "message": "Inventory offline. Confirmation saved.",
+        "detail": "Received at 29.850s, before the 30.000s deadline. Waiting for processing.",
+        "realTime": 1798789773945
+      },
+      {
+        "seq": 8,
+        "at": 34862,
+        "kind": "sold",
+        "message": "Shopper 1 bought the last unit.",
+        "detail": "Received 29.850s · Stored 2027-01-01T07:49:33.941Z · Processed 2027-01-01T07:49:38.958Z",
+        "realTime": 1798789778958
+      },
+      {
+        "seq": 9,
+        "at": 34862,
+        "kind": "delivered",
+        "message": "One receipt delivered to the simulated inbox.",
+        "detail": "Delivery ID receipt-sample",
+        "realTime": 1798789778958
+      },
+      {
+        "seq": 10,
+        "at": 34862,
+        "kind": "recovered",
+        "message": "Processing resumed.",
+        "detail": "1 ms from retry to commit.",
+        "realTime": 1798789778958
+      }
+    ],
+    "inbox": {
+      "id": "receipt-sample",
+      "attempts": 1,
+      "status": "delivered"
+    },
+    "peak": 0,
+    "throughput": 0,
+    "recoveryMs": 1,
+    "elapsedMs": 5,
+    "base": 34862,
+    "status": "sold",
+    "now": 34862,
+    "available": 0,
+    "pending": false,
+    "nextShopper": null,
+    "id": "recording",
+    "label": "Queued confirmation processed",
+    "release": "1.0.0"
+  }
+]

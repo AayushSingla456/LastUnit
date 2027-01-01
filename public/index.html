@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LastUnit — Inventory simulator</title>
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <path id="mark" d="M0 24 11 0h8L8 24zm12 0L23 0h8L20 24zm12 0 6-13h8l-6 13z"/>
+      <path id="play" d="M6 4.8Q6 3 7.6 4l12 7q1.6 1 0 2l-12 7Q6 21 6 19.2Z" fill="currentColor" stroke="none"/>
+      <path id="pause" d="M8 5v14M16 5v14" stroke-width="4"/>
+      <path id="back" d="m14 6-6 6 6 6"/>
+      <path id="forward" d="m10 6 6 6-6 6"/>
+      <path id="rewind" d="M3 10h5M3 10V5m0 5a9 9 0 1 1 1 7"/>
+      <path id="sync" d="M3 10a9 9 0 0 1 17-2l1 2m0-6v6h-6m6 4a9 9 0 0 1-17 2l-1-2m0 6v-6h6"/>
+      <g id="clock"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></g>
+      <path id="pulse" d="M2 12h5l3-9 4 18 3-9h5"/>
+      <g id="people"><circle cx="9" cy="8" r="3.5"/><path d="M2 20v-1a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v1m0-15a3.5 3.5 0 0 1 0 6.5M18 14a5 5 0 0 1 4 5v1"/></g>
+      <path id="queue" d="M3 5h.5M8 5h13M3 12h.5M8 12h10m-15 7h.5m4.5 0h7"/>
+      <path id="bars" d="M4 20v-5m5 5V9m5 11V4m5 16V12" stroke-width="2.4"/>
+      <path id="bolt" d="m14 2-11 12h7l-1 8 12-13h-8z"/>
+      <g id="timer"><circle cx="12" cy="14" r="8"/><path d="m12 14 3-4M10 2h4m-2 0v3m7 3 2-2"/></g>
+      <g id="copy"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M5 16a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2"/></g>
+      <path id="crash" d="M10 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h4m5-18h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5m0-18-4 8h5l-5 10"/>
+      <g id="database"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 4 16 4 16 0V6M4 12c0 4 16 4 16 0"/></g>
+      <path id="bell" d="M4 17c0-3 2-2 2-8a6 6 0 1 1 12 0c0 6 2 5 2 8ZM10 20q2 2 4 0"/>
+      <path id="check" d="m4 12 5 5L20 6"/>
+    </defs>
+  </svg>
+  <header>
+    <div class="wrap bar">
+      <div class="brand"><svg viewBox="0 0 38 24" aria-hidden="true"><use href="#mark"/></svg>LastUnit</div>
+      <span class="subtitle">Inventory simulator</span>
+      <span role="status" id="connection" class="dot">Connecting</span>
+      <button id="replay" class="plain" disabled>
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#rewind"/><use href="#play" transform="translate(7 6) scale(.5)"/></svg>
+        <span>Replay</span>
+      </button>
+      <button id="reset" disabled><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#rewind"/></svg>Reset<span class="long"> run</span></button>
+    </div>
+  </header>
+  <main class="wrap">
+    <noscript>Enable JavaScript to run the inventory simulator.</noscript>
+    <div class="notice panel" id="notice" hidden>
+      <span id="error" role="alert"></span>
+      <button id="retry">Retry</button>
+      <button id="offer">Watch replay</button>
+    </div>
+    <section class="player panel" id="player" aria-label="Recorded run" hidden>
+      <label for="frame">Recorded replay</label>
+      <select id="frame"></select>
+      <div class="transport">
+        <button id="prev" aria-label="Previous frame"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#back"/></svg></button>
+        <button id="toggle"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#play"/></svg><span>Play</span></button>
+        <button id="next" aria-label="Next frame"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#forward"/></svg></button>
+      </div>
+      <button id="live">Return to live</button>
+    </section>
+
+    <section class="panel overview" aria-labelledby="headline">
+      <div class="hero">
+        <div class="controls">
+          <div class="eyebrow"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#pulse"/></svg>Race control <span id="status" role="status">Connecting</span></div>
+          <h1 id="headline">500 shoppers.<br>One pair<span>.</span></h1>
+          <p id="summary">Connecting to the simulator…</p>
+          <div class="actions">
+            <button class="primary" id="race" disabled><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#play"/></svg><span>Run race</span></button>
+            <button class="primary" id="confirm" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#check"/></svg>Confirm hold</button>
+            <button id="advance" disabled><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#clock"/></svg>Advance 30s</button>
+            <button id="retryDelivery" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#bell"/></svg>Retry delivery</button>
+          </div>
+        </div>
+        <figure>
+          <div id="stock" class="dot">Checking stock</div>
+          <svg class="shoe" viewBox="0 0 640 360" role="img" aria-label="Limited edition LU–01 running shoe in signal orange with mesh panels, black stripes and a sculpted cream sole">
+            <defs>
+              <linearGradient id="upper" x2=".25" y2="1">
+                <stop stop-color="#ffad40"/><stop offset=".32" stop-color="#ff6417"/><stop offset=".73" stop-color="#ff4b00"/><stop offset="1" stop-color="#cc3104"/>
+              </linearGradient>
+              <linearGradient id="leather" x2=".1" y2="1">
+                <stop stop-color="#ff982e"/><stop offset=".35" stop-color="#ff6113"/><stop offset="1" stop-color="#ed3b00"/>
+              </linearGradient>
+              <linearGradient id="foam" x2=".06" y2="1">
+                <stop stop-color="#fffef0"/><stop offset=".45" stop-color="#fff1d5"/><stop offset=".77" stop-color="#e9d9bc"/><stop offset="1" stop-color="#b8a78c"/>
+              </linearGradient>
+              <linearGradient id="rubber" x2="0" y2="1">
+                <stop stop-color="#46433e"/><stop offset="1" stop-color="#121212"/>
+              </linearGradient>
+              <radialGradient id="shade">
+                <stop stop-color="#301d0d" stop-opacity=".28"/><stop offset="1" stop-color="#442309" stop-opacity="0"/>
+              </radialGradient>
+              <pattern id="mesh" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="skewX(-21)">
+                <path d="M0 0 6 6M6 0 0 6" stroke="#ffbc60" stroke-width=".85" opacity=".66"/>
+                <circle cx="3" cy="3" r="1.3" fill="#982503" opacity=".66"/>
+              </pattern>
+              <pattern id="rib" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(23)">
+                <path d="M0 0V4" stroke="#771e04" stroke-width="2" opacity=".55"/>
+              </pattern>
+              <path id="body" d="M61 193Q57 170 73 131L80 84Q83 59 108 67C153 80 168 118 227 85L272 62Q328 106 387 130C450 155 506 141 565 171Q588 181 590 206L511 239 300 246 66 222Z"/>
+              <g id="lace" fill="none" stroke-linecap="round">
+                <circle r="7.5" fill="#b52e05" stroke="#ff9e42" stroke-width="2"/>
+                <path d="M0 0Q-5-9 15-26" stroke="#a92b03" stroke-width="11"/>
+                <path d="M1-1Q-3-10 16-28" stroke="#ff791e" stroke-width="9"/>
+                <path d="M-1-2Q-5-11 15-30" stroke="#ffbd5b" stroke-width="2.5"/>
+                <path d="M2-1Q-2-10 17-28" stroke="#c94208" stroke-width="5" stroke-dasharray="1 3" opacity=".55"/>
+              </g>
+              <g id="grooves" fill="none" stroke="#c2ac8b" stroke-width="2">
+                <path d="m0 0-10 20M7 0-3 20M14 0 4 20M21 0 11 20M28 0 18 20M35 0 25 20"/>
+              </g>
+            </defs>
+            <ellipse cx="288" cy="316" rx="252" ry="19" fill="url(#shade)"/>
+            <ellipse cx="192" cy="314" rx="118" ry="10" fill="url(#shade)"/>
+            <g transform="rotate(-12 310 186)" stroke-linejoin="round">
+              <!-- Collar, heel loop and tongue -->
+              <path d="M82 118 57 69Q52 54 68 51L87 56 98 91 83 91 74 66 68 67 91 106Z" fill="#2b2520"/>
+              <path d="M78 103 62 66Q60 56 70 59L81 63" fill="none" stroke="#ff6414" stroke-width="4"/>
+              <path d="M187 102Q216 90 239 78L222 37Q219 25 233 24L269 29Q280 30 285 47L309 96Z" fill="url(#leather)" stroke="#e44604" stroke-width="2"/>
+              <path d="M235 32 268 37 278 64 244 67Z" fill="#22201c"/>
+              <use href="#mark" fill="#ff6715" transform="translate(242 42) scale(.68)"/>
+              <use href="#body" fill="url(#upper)" stroke="#c63a07" stroke-width="2"/>
+              <use href="#body" fill="url(#mesh)"/>
+              <path d="M78 93Q81 51 113 64C161 83 162 111 223 76Q248 63 274 64L225 110 160 126Z" fill="url(#leather)"/>
+              <path d="M96 74C126 65 157 125 219 82Q234 75 247 77C209 116 168 117 136 97Z" fill="#28231f"/>
+              <path d="M81 82Q90 59 113 70M131 82Q171 115 207 94" stroke="#ffbd62" stroke-width="3" fill="none"/>
+              <!-- Heel counter and stitched overlays -->
+              <path d="M65 175 79 91Q88 87 107 95L154 119Q171 126 202 113L235 96 215 119Q161 143 157 162L156 209 64 210Z" fill="url(#leather)" stroke="#c83b04" stroke-width="2"/>
+              <path d="M83 96 147 121Q168 132 204 117L220 110M154 130Q135 151 140 192" stroke="#ffbd72" stroke-width="1.6" stroke-dasharray="4 3" fill="none"/>
+              <path d="m71 140 11-42 60 27-15 28Z" fill="url(#rib)"/>
+              <path d="m70 126 66 24-12 20-60-14Z" fill="#f74002"/>
+              <text x="81" y="143" transform="rotate(17 81 143)" font-family="Arial,sans-serif" font-weight="900" font-size="13" fill="#26211b">LU–01</text>
+              <path d="M62 153Q95 166 137 171L216 180 247 219 61 215Z" fill="url(#leather)" stroke="#be3000" stroke-width="2"/>
+              <path d="M62 159Q98 173 136 176L211 185 232 211" fill="none" stroke="#ffc07b" stroke-dasharray="4 3" stroke-width="1.7"/>
+              <path d="M61 181Q103 196 151 188L199 181 181 212 57 213Z" fill="#302a24"/>
+              <path d="M60 186Q124 204 179 189" stroke="#716659" stroke-width="3" fill="none"/>
+              <!-- Quarter panel -->
+              <path d="M130 209 199 126Q209 110 230 104L280 93 392 148 350 216 317 217 354 154 265 116Q226 116 215 138L170 211Z" fill="url(#leather)" stroke="#d33500" stroke-width="2"/>
+              <path d="m146 202 58-73q10-15 26-20l45-12M324 212l37-60-78-33" fill="none" stroke="#ffbc6a" stroke-width="2" stroke-dasharray="4 3"/>
+              <path d="M156 205Q208 193 245 164L314 111 348 130 253 198 327 189 312 218 149 222Z" fill="#ca3200"/>
+              <g transform="translate(188 133) skewX(-19) scale(3.65 3.05)">
+                <use href="#mark" fill="#ffb261" stroke="#ffb261" stroke-width="1.6"/>
+                <use href="#mark" fill="url(#rubber)"/>
+              </g>
+              <path d="M347 211 381 150Q385 141 403 145L449 153 418 166 392 217Z" fill="url(#leather)" stroke="#d43b00" stroke-width="2"/>
+              <path d="m357 206 29-52q4-7 17-5l25 5-13 7-27 51" stroke="#ffb769" fill="none" stroke-width="1.8" stroke-dasharray="4 3"/>
+              <!-- Vamp and toe guard -->
+              <path d="M420 162Q488 139 559 175L517 189 403 205Z" fill="url(#mesh)"/>
+              <path d="M394 221Q414 198 442 194C497 189 527 181 544 164Q585 171 590 203L503 231Z" fill="url(#leather)" stroke="#c33100" stroke-width="2"/>
+              <path d="M404 219Q417 204 443 200C498 195 529 187 546 169L566 176" stroke="#ffbd79" stroke-width="1.8" stroke-dasharray="4 3" fill="none"/>
+              <path d="m500 198 8 13m0-16 8 13m0-16 8 13" stroke="#c23704" stroke-width="3"/>
+              <!-- Eyestay and laces -->
+              <path d="M215 109 249 68Q267 49 288 61L387 119 427 139Q441 144 431 157L404 170 372 151 360 153 335 133 320 135 297 116 280 119 264 102 244 99Z" fill="url(#leather)" stroke="#c63605" stroke-width="2"/>
+              <path d="M229 101 252 73Q267 55 284 63L398 130 427 144M274 102l9 12 14-4 24 19 16-2 23 20 11-3 31 20" fill="none" stroke="#ffc376" stroke-width="1.7" stroke-dasharray="4 3"/>
+              <path d="M259 86Q241 45 205 64T259 86Q303 32 313 66T259 86M259 86Q225 81 201 117M259 86Q228 114 221 139" stroke="#b93703" stroke-width="10" fill="none"/>
+              <path d="M259 84Q241 43 205 62T259 84Q303 30 313 64T259 84M259 84Q225 79 201 115M259 84Q228 112 221 137" stroke="#ff862c" stroke-width="7" fill="none"/>
+              <path d="m201 115-6 10m26 12-3 9" stroke-width="6" stroke="#29241f"/>
+              <use href="#lace" x="259" y="88"/><use href="#lace" x="281" y="99"/>
+              <use href="#lace" x="305" y="111"/><use href="#lace" x="329" y="122"/>
+              <use href="#lace" x="353" y="134"/><use href="#lace" x="378" y="144"/>
+              <use href="#lace" x="402" y="153"/>
+              <!-- Rubber tread and molded midsole -->
+              <path d="M53 216 73 246 113 257 217 254 241 245 285 245 339 256 466 248 550 228 573 195 585 186Q601 183 596 207L586 224 579 224 576 231 560 237 556 235 551 241 532 247 528 245 524 250 504 255 500 252 495 258 472 262 468 259 463 264 439 267 434 263 429 269 398 271 392 267 387 272 356 272 350 268 345 272 318 270 312 266 307 269 280 264 252 257 228 260 222 266 192 269 184 265 179 271 144 272 139 268 134 272 105 271 99 266 93 268 72 260 68 253 63 253 49 230Z" fill="url(#rubber)"/>
+              <path d="M53 186Q109 210 187 197C265 184 298 218 380 218Q515 221 578 192L584 202Q557 244 441 253C324 265 304 251 260 245Q215 243 183 255Q102 268 63 241L47 215Z" fill="url(#foam)" stroke="#cbb699" stroke-width="1.6"/>
+              <path d="M54 194Q116 218 186 204C258 191 312 226 388 225Q503 227 572 200" fill="none" stroke="#fff9e7" stroke-width="5"/>
+              <path d="M50 210Q101 237 199 214L261 209Q222 214 198 231C125 258 81 239 55 227Z" fill="#c8b594"/>
+              <path d="M53 215Q105 239 189 219L231 214 181 232Q105 252 59 226Z" fill="#ede0c5"/>
+              <path d="M236 228Q265 212 307 225L359 243 285 234 232 235Z" fill="#fc5b0a"/>
+              <path d="M224 233Q251 218 277 222L259 230Z" fill="#29261f"/>
+              <path d="M268 239Q341 255 408 248L501 237Q382 248 317 236Z" fill="#cbb798"/>
+              <use href="#grooves" x="88" y="223"/><use href="#grooves" x="131" y="223"/>
+              <path d="M406 231Q486 233 543 214M410 237Q479 238 522 226" stroke="#c6b497" stroke-width="1.6" fill="none"/>
+              <path d="M570 196 586 185Q596 183 597 199L584 219 550 232Z" fill="url(#rubber)"/>
+            </g>
+          </svg>
+          <figcaption><span>LU–01</span>Signal orange</figcaption>
+        </figure>
+      </div>
+      <dl aria-label="Run metrics">
+        <div><dt><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#people"/></svg>Attempts</dt><dd id="attempts">—</dd></div>
+        <div><dt><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#queue"/></svg>Waiting</dt><dd id="waiting">—</dd></div>
+        <div><dt><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#bars"/></svg>Peak concurrency</dt><dd id="peak">—</dd></div>
+        <div><dt><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#bolt"/></svg>Throughput</dt><dd><span id="throughput">—</span> <small>attempts/s</small></dd></div>
+        <div><dt><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#timer"/></svg>Recovery</dt><dd><span id="recovery">—</span> <small>ms</small></dd></div>
+      </dl>
+    </section>
+
+    <div class="lower">
+      <section class="panel timeline" aria-labelledby="timeline">
+        <div class="heading">
+          <h2 id="timeline">Event timeline</h2>
+          <span class="simtime" title="Simulated time"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#clock"/></svg><span id="now">00:00.000</span></span>
+          <button class="plain" id="refresh" title="Refresh run" aria-label="Refresh run" disabled><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#sync"/></svg></button>
+        </div>
+        <ol id="events" aria-label="Newest events first" tabindex="0"></ol>
+        <p id="empty">Events will appear here as the race unfolds.</p>
+      </section>
+
+      <section class="panel faults" aria-labelledby="faults">
+        <h2 id="faults">Fault injection</h2>
+        <p id="warning">Each scenario replaces the current run state.</p>
+        <fieldset disabled aria-label="Fault scenarios" aria-describedby="warning">
+          <button data-kind="duplicate"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#copy"/></svg>Duplicate confirm</button>
+          <button data-kind="crash"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#crash"/></svg>Worker crash</button>
+          <button data-kind="outage"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#database"/></svg>Database outage</button>
+          <button data-kind="notification"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#bell"/></svg>Notification failure</button>
+          <button data-kind="traffic"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#bolt"/></svg>Traffic spike</button>
+          <button data-kind="late"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#clock"/></svg>Late checkout</button>
+          <div class="options">
+            <label><input id="queueConfirmation" type="checkbox" checked>Queue a timely confirmation <small>Outage</small></label>
+            <label><input id="exhaustRetries" type="checkbox">Exhaust delivery retries <small>Notification</small></label>
+          </div>
+        </fieldset>
+      </section>
+    </div>
+    <footer><span id="runId"></span><span>Simulated shoppers · Up to 32 concurrent attempts · No charges or emails</span><a href="https://github.com/AayushSingla456/LastUnit">Source code ↗</a></footer>
+  </main>
+</body>
+</html>
